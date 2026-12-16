@@ -46,15 +46,14 @@ public class PJDelegator : ReorderableItemsViewDelegator<ReorderableItemsView, R
 
 	public override UIContextMenuConfiguration? GetContextMenuConfiguration(UICollectionView collectionView, NSIndexPath indexPath, CGPoint point)
 	{
-		var row = indexPath.Row;
-
-		if (itemsViewController is not PJReorderableItemsViewController vc)
+		// Works with any ReorderableItemsViewController, so apps with their own CollectionView handler can reuse
+		// (or subclass) this delegator from their controller's CreateDelegator().
+		if (itemsViewController.ItemsView is not CollectionView cv)
 		{
 			return null;
 		}
 
-		var element = vc.ItemsSource[indexPath];
-		var cv = (CollectionView)vc.ItemsView;
+		var element = itemsViewController.ItemsSource[indexPath];
 
 		items ??= ContextActions.GetContextActions(cv);
 
