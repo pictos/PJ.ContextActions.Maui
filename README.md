@@ -221,6 +221,34 @@ public class MyCustomContextMenuListener : Java.Lang.Object, Android.Views.View.
 }
 ```
 
+#### Using your own CollectionView handler
+
+`UseContextActions()` registers its own `CollectionView` handler. If your app registers a custom `CollectionView` handler after it, plug the library's pieces into yours so context actions keep working:
+
+```csharp
+#if ANDROID
+sealed class MyCollectionViewHandler : CollectionViewHandler
+{
+    protected override ReorderableItemsViewAdapter<ReorderableItemsView, IGroupableItemsViewSource> CreateAdapter() =>
+        new PJ.ContextActions.Maui.PJViewAdapter(VirtualView);
+}
+#elif IOS
+sealed class MyCollectionViewHandler : CollectionViewHandler
+{
+    protected override ItemsViewController<ReorderableItemsView> CreateController(ReorderableItemsView itemsView, ItemsViewLayout layout) =>
+        new MyItemsViewController(itemsView, layout);
+}
+
+sealed class MyItemsViewController(ReorderableItemsView itemsView, ItemsViewLayout layout)
+    : ReorderableItemsViewController<ReorderableItemsView>(itemsView, layout)
+{
+    // Use PJDelegator directly, or inherit from it to add your own UICollectionView delegate overrides.
+    protected override UICollectionViewDelegateFlowLayout CreateDelegator() =>
+        new PJ.ContextActions.Maui.PJDelegator(ItemsViewLayout, this);
+}
+#endif
+```
+
 ## CI and releases
 
 The build and release workflows use .NET SDK 10.0.402. The macOS build uses
