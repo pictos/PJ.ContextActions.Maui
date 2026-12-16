@@ -31,7 +31,9 @@ jobs:
         xcode-version: '27.1'
     
     - name: Workload install
-      run: dotnet workload install maui
+      run: |
+        dotnet new globaljson --sdk-version 10.0.402 --roll-forward disable
+        dotnet workload install maui --version 10.0.402.1
 
     - name: Restore library dependencies
       run: dotnet restore ${{env.LIB_CSPROJ}}
